@@ -29,7 +29,7 @@ func TestLRUCache_Get(t *testing.T) {
 	if !ok {
 		t.Errorf("error: 2 should be contained")
 	}
-	if *val != 2 {
+	if val != 2 {
 		t.Errorf("error: value is not correct to the key")
 	}
 }
@@ -91,10 +91,7 @@ func TestLRUCache_Flush(t *testing.T) {
 	if c.Empty() {
 		t.Fatalf("error:  should not be empty")
 	}
-	err = c.Flush()
-	if err != nil {
-		t.Errorf("error: %v", err)
-	}
+	c.Flush()
 	if !c.Empty() {
 		t.Errorf("error: should be empty")
 	}

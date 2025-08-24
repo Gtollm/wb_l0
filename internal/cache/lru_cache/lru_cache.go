@@ -44,16 +44,16 @@ func (c *LRUCache[K, V]) Set(key K, value V) {
 }
 
 // Get return a value by key and moves this pair to front
-func (c *LRUCache[K, V]) Get(key K) (*V, bool) {
+func (c *LRUCache[K, V]) Get(key K) (value V, ok bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
 	node, ok := c.cache[key]
 	if ok {
 		c.lruList.MoveToFront(node)
-		return &node.Value, true
+		return node.Value, true
 	}
-	return nil, false
+	return
 
 }
 
@@ -113,4 +113,3 @@ func (c *LRUCache[K, V]) Empty() bool {
 
 	return c.lruList.Size() == 0
 }
-
