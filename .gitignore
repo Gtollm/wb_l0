@@ -16,6 +16,7 @@ profile.cov
 
 # Dependency directories
 vendor/
+.idea/
 
 # Go workspace file
 go.work
