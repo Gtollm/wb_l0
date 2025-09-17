@@ -7,7 +7,7 @@ import (
 	"sync"
 )
 
-// LRUCache is a thread-safe implementation of least recently used cache
+// A LRUCache is a thread-safe implementation of least recently used cache
 type LRUCache[K comparable, V any] struct {
 	lruList  *list.LRUList[K, V]
 	cache    map[K]*list.LRUListNode[K, V]

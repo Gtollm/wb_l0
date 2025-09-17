@@ -16,7 +16,7 @@ import (
 
 // A mockRepository is a not thread-safe mock implementation of Cache for testing
 type mockRepository struct {
-	orders map[string]*models.Order
+	orders map[string]models.Order
 	err    error // to create artificial errors
 }
 
@@ -26,10 +26,10 @@ func (m *mockRepository) SaveOrder(ctx context.Context, order *models.Order) err
 	}
 
 	if m.orders == nil {
-		m.orders = make(map[string]*models.Order)
+		m.orders = make(map[string]models.Order)
 	}
 
-	m.orders[order.OrderUID] = order
+	m.orders[order.OrderUID] = *order
 	return nil
 }
 
@@ -43,10 +43,10 @@ func (m *mockRepository) GetOrder(ctx context.Context, orderUid string) (*models
 		return nil, nil
 	}
 
-	return order, nil
+	return &order, nil
 }
 
-func (m *mockRepository) GetNOrders(ctx context.Context, n int) ([]*models.Order, error) {
+func (m *mockRepository) GetNOrders(ctx context.Context, n int) ([]models.Order, error) {
 	if m.err != nil {
 		return nil, m.err
 	}
@@ -55,7 +55,7 @@ func (m *mockRepository) GetNOrders(ctx context.Context, n int) ([]*models.Order
 		return nil, errors.New("expected positive n")
 	}
 
-	var orders []*models.Order
+	var orders []models.Order
 
 	i := 0
 	for v := range maps.Values(m.orders) {
@@ -68,7 +68,7 @@ func (m *mockRepository) GetNOrders(ctx context.Context, n int) ([]*models.Order
 	return orders, nil
 }
 
-func (m *mockRepository) GetAllOrders(ctx context.Context) ([]*models.Order, error) {
+func (m *mockRepository) GetAllOrders(ctx context.Context) ([]models.Order, error) {
 	if m.err != nil {
 		return nil, m.err
 	}
@@ -374,7 +374,10 @@ func TestManager_Concurrency(t *testing.T) {
 	wg.Add(2)
 	go func() {
 		for i := 0; i < 100000; i++ {
-			m.Set(context.Background(), &models.Order{OrderUID: fmt.Sprintf("order%d", i), Entry: fmt.Sprintf("entry%d", i)})
+			m.Set(
+				context.Background(),
+				&models.Order{OrderUID: fmt.Sprintf("order%d", i), Entry: fmt.Sprintf("entry%d", i)},
+			)
 		}
 		wg.Done()
 	}()

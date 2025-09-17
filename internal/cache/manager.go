@@ -1,3 +1,4 @@
+// Package cache implements a manager connector of cache and database
 package cache
 
 import (
@@ -18,7 +19,9 @@ type Manager struct {
 }
 
 // NewManager creates a new manager with specified cache, repo and logger
-func NewManager(cache interfaces.Cache[string, *models.Order], repo interfaces.Repository, logger *zerolog.Logger) *Manager {
+func NewManager(
+	cache interfaces.Cache[string, *models.Order], repo interfaces.Repository, logger *zerolog.Logger,
+) *Manager {
 	if logger == nil {
 		logger := zerolog.New(os.Stdout).With().Timestamp().Logger()
 		return &Manager{cache: cache, repo: repo, logger: &logger}
@@ -36,7 +39,7 @@ func (c *Manager) WarmCache(ctx context.Context) error {
 		c.logger.Error().Stack().Err(err).Msg("")
 	}
 	for _, order := range orders {
-		c.cache.Set(order.OrderUID, order)
+		c.cache.Set(order.OrderUID, &order)
 	}
 
 	return nil
